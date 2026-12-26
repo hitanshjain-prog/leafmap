@@ -122,6 +122,25 @@ class TestCommonFixes(unittest.TestCase):
         self.assertEqual(result["category"].tolist(), [1] * 10 + [2] * 2 + [3])
         self.assertEqual(result["color"].tolist(), [legend[v] for v in values])
 
+    def test_geometry_bounds_geometry_types(self):
+        """Bounds must cover every part of any geometry type."""
+        square = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]
+        far_square = [[5, 6], [7, 6], [7, 8], [5, 8], [5, 6]]
+        cases = [
+            ("Point", [1.5, 2.5], [1.5, 2.5, 1.5, 2.5]),
+            ("MultiPoint", [[1, 2], [3, -4]], [1, -4, 3, 2]),
+            ("LineString", [[0, 5], [2, 1, 100]], [0, 1, 2, 5]),
+            ("MultiLineString", [[[0, 0], [1, 1]], [[4, 5], [6, 7]]], [0, 0, 6, 7]),
+            ("Polygon", [square], [0, 0, 1, 1]),
+            ("MultiPolygon", [[square], [far_square]], [0, 0, 7, 8]),
+        ]
+        for geom_type, coordinates, expected in cases:
+            with self.subTest(geom_type=geom_type):
+                geometry = {"type": geom_type, "coordinates": coordinates}
+                feature = {"type": "Feature", "properties": {}, "geometry": geometry}
+                self.assertEqual(common.geometry_bounds(geometry), expected)
+                self.assertEqual(common.geometry_bounds(feature), expected)
+
     def test_classify_scheme_ignored_for_string_column(self):
         """The scheme is only validated for numeric columns."""
         df = pd.DataFrame({"landcover": ["forest", "water"], "value": [1, 2]})

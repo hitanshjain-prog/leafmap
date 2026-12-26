@@ -6976,9 +6976,8 @@ def geometry_bounds(geometry, decimals=4):
     """
     if isinstance(geometry, dict):
         if "geometry" in geometry:
-            coords = geometry["geometry"]["coordinates"][0]
-        else:
-            coords = geometry["coordinates"][0]
+            geometry = geometry["geometry"]
+        coords = list(explode(geometry["coordinates"]))
 
     else:
         raise ValueError("geometry must be a GeoJSON-like dictionary.")
